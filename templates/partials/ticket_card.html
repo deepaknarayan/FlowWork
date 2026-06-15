@@ -1,0 +1,31 @@
+<article class="ticket priority-{{ ticket.priority|lower }}" id="ticket-{{ ticket.id }}">
+  <button
+    class="ticket-main"
+    hx-get="{{ url_for('ticket_detail', ticket_id=ticket.id) }}"
+    hx-target="#drawer-content"
+    hx-swap="innerHTML"
+    x-on:click="drawerOpen = true"
+  >
+    <span class="priority">{{ ticket.priority }}</span>
+    <h3>{{ ticket.title }}</h3>
+    <p>{{ ticket.summary }}</p>
+  </button>
+  <footer>
+    <span>{{ ticket.assignee }}</span>
+    {% if ticket.due_date %}
+      <time>{{ ticket.due_date }}</time>
+    {% endif %}
+  </footer>
+  <form
+    hx-post="{{ url_for('update_status', ticket_id=ticket.id) }}"
+    hx-target="#ticket-{{ ticket.id }}"
+    hx-swap="outerHTML"
+    x-on:htmx:after-request="showToast('Ticket moved')"
+  >
+    <select name="status" onchange="this.form.requestSubmit()">
+      {% for status in statuses %}
+        <option value="{{ status }}" {% if ticket.status == status %}selected{% endif %}>{{ status }}</option>
+      {% endfor %}
+    </select>
+  </form>
+</article>

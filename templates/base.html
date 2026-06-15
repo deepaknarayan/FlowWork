@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}FlowDesk{% endblock %}</title>
+    <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.14.1/dist/cdn.min.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  </head>
+  <body x-data="{ drawerOpen: false, toast: '', showToast(message) { this.toast = message; setTimeout(() => this.toast = '', 2200) } }">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Product operations</p>
+        <h1>FlowDesk</h1>
+      </div>
+      <button
+        class="primary"
+        hx-get="{{ url_for('new_ticket_form') }}"
+        hx-target="#drawer-content"
+        hx-swap="innerHTML"
+        x-on:click="drawerOpen = true"
+      >
+        New ticket
+      </button>
+    </header>
+
+    <main>
+      {% block content %}{% endblock %}
+    </main>
+
+    <aside class="drawer" x-show="drawerOpen" x-cloak>
+      <button class="drawer-backdrop" x-on:click="drawerOpen = false" aria-label="Close drawer"></button>
+      <section class="drawer-panel">
+        <button class="icon-button close" x-on:click="drawerOpen = false" aria-label="Close">x</button>
+        <div id="drawer-content"></div>
+      </section>
+    </aside>
+
+    <div class="toast" x-show="toast" x-text="toast" x-transition x-cloak></div>
+  </body>
+</html>

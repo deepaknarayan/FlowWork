@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: flowdesk
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.4
+      - key: FLOWDESK_DB
+        value: /var/data/flowdesk.sqlite3
+    disk:
+      name: flowdesk-data
+      mountPath: /var/data
+      sizeGB: 1

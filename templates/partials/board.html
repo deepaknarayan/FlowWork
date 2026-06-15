@@ -1,0 +1,65 @@
+<section class="stats-grid">
+  <article>
+    <span>Total</span>
+    <strong>{{ stats.total }}</strong>
+  </article>
+  <article>
+    <span>In progress</span>
+    <strong>{{ stats["In Progress"] }}</strong>
+  </article>
+  <article>
+    <span>In review</span>
+    <strong>{{ stats.Review }}</strong>
+  </article>
+  <article>
+    <span>Urgent</span>
+    <strong>{{ stats.urgent }}</strong>
+  </article>
+</section>
+
+<section class="filters">
+  <form
+    hx-get="{{ url_for('index') }}"
+    hx-target="#dashboard"
+    hx-push-url="true"
+    hx-trigger="input delay:250ms from:#q, change from:select"
+  >
+    <input id="q" type="search" name="q" value="{{ filters.q }}" placeholder="Search tickets">
+    <select name="status">
+      <option value="">Any status</option>
+      {% for status in statuses %}
+        <option value="{{ status }}" {% if filters.status == status %}selected{% endif %}>{{ status }}</option>
+      {% endfor %}
+    </select>
+    <select name="priority">
+      <option value="">Any priority</option>
+      {% for priority in priorities %}
+        <option value="{{ priority }}" {% if filters.priority == priority %}selected{% endif %}>{{ priority }}</option>
+      {% endfor %}
+    </select>
+    <select name="assignee">
+      <option value="">Anyone</option>
+      {% for assignee in assignees %}
+        <option value="{{ assignee }}" {% if filters.assignee == assignee %}selected{% endif %}>{{ assignee }}</option>
+      {% endfor %}
+    </select>
+  </form>
+</section>
+
+<section id="board-shell" class="board">
+  {% for status in statuses %}
+    <div class="lane">
+      <header>
+        <h2>{{ status }}</h2>
+        <span>{{ grouped[status]|length }}</span>
+      </header>
+      <div class="ticket-list">
+        {% for ticket in grouped[status] %}
+          {% include "partials/ticket_card.html" %}
+        {% else %}
+          <p class="empty">No tickets match this lane.</p>
+        {% endfor %}
+      </div>
+    </div>
+  {% endfor %}
+</section>

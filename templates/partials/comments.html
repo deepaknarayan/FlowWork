@@ -1,0 +1,25 @@
+<section class="comments">
+  <h3>Discussion</h3>
+  <form
+    hx-post="{{ url_for('add_comment', ticket_id=ticket.id) }}"
+    hx-target="#comments-block"
+    hx-swap="innerHTML"
+    x-on:htmx:after-request="$el.reset(); showToast('Comment added')"
+  >
+    <input name="author" placeholder="Your name">
+    <textarea name="body" rows="3" placeholder="Add a comment"></textarea>
+    <button type="submit">Post comment</button>
+  </form>
+
+  <div class="comment-list">
+    {% for comment in comments %}
+      <article>
+        <strong>{{ comment.author }}</strong>
+        <time>{{ comment.created_at }}</time>
+        <p>{{ comment.body }}</p>
+      </article>
+    {% else %}
+      <p class="empty">No comments yet.</p>
+    {% endfor %}
+  </div>
+</section>

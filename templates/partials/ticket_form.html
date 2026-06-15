@@ -1,0 +1,48 @@
+<div class="drawer-heading">
+  <p class="eyebrow">Create</p>
+  <h2>New ticket</h2>
+</div>
+
+{% if error %}
+  <p class="form-error">{{ error }}</p>
+{% endif %}
+
+<form class="stack-form" method="post" action="{{ url_for('create_ticket') }}">
+  <label>
+    Title
+    <input name="title" value="{{ form.get('title', '') }}" required>
+  </label>
+  <label>
+    Summary
+    <textarea name="summary" rows="4">{{ form.get('summary', '') }}</textarea>
+  </label>
+  <div class="two-col">
+    <label>
+      Status
+      <select name="status">
+        {% for status in statuses %}
+          <option value="{{ status }}" {% if form.get('status') == status %}selected{% endif %}>{{ status }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>
+      Priority
+      <select name="priority">
+        {% for priority in priorities %}
+          <option value="{{ priority }}" {% if form.get('priority') == priority %}selected{% endif %}>{{ priority }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  </div>
+  <div class="two-col">
+    <label>
+      Assignee
+      <input name="assignee" value="{{ form.get('assignee', '') }}" placeholder="Unassigned">
+    </label>
+    <label>
+      Due date
+      <input type="date" name="due_date" value="{{ form.get('due_date', '') }}">
+    </label>
+  </div>
+  <button class="primary" type="submit">Create ticket</button>
+</form>

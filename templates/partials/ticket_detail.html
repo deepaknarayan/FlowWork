@@ -1,0 +1,52 @@
+<div class="drawer-heading">
+  <p class="eyebrow">{{ ticket.status }} / {{ ticket.priority }}</p>
+  <h2>{{ ticket.title }}</h2>
+  <p>{{ ticket.summary }}</p>
+</div>
+
+<dl class="details">
+  <div>
+    <dt>Assignee</dt>
+    <dd>{{ ticket.assignee }}</dd>
+  </div>
+  <div>
+    <dt>Due</dt>
+    <dd>{{ ticket.due_date or "No date" }}</dd>
+  </div>
+  <div>
+    <dt>Updated</dt>
+    <dd>{{ ticket.updated_at }}</dd>
+  </div>
+</dl>
+
+<form
+  class="inline-form"
+  hx-post="{{ url_for('update_priority', ticket_id=ticket.id) }}"
+  hx-target="#drawer-content"
+  hx-swap="innerHTML"
+  x-on:htmx:after-request="showToast('Priority updated')"
+>
+  <label>
+    Priority
+    <select name="priority">
+      {% for priority in priorities %}
+        <option value="{{ priority }}" {% if ticket.priority == priority %}selected{% endif %}>{{ priority }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button type="submit">Save</button>
+</form>
+
+<div id="comments-block">
+  {% include "partials/comments.html" %}
+</div>
+
+<form
+  class="danger-zone"
+  method="post"
+  action="{{ url_for('delete_ticket', ticket_id=ticket.id) }}"
+  x-data="{ confirmDelete: false }"
+  x-on:submit.prevent="confirmDelete ? $el.submit() : confirmDelete = true"
+>
+  <button type="submit" class="danger" x-text="confirmDelete ? 'Confirm delete' : 'Delete ticket'"></button>
+</form>
